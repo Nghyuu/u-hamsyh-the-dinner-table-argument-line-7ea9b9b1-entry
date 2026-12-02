@@ -1,29 +1,29 @@
-// The Dinner Table Argument Line — make.fun program/v1 entry.
-// Writes one plain-text sentence (a single line) to $MAKEFUN_OUTPUT_DIR/entry.txt.
-// Node stdlib only, no network, no dependencies. Deterministic output.
-
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+// Dinner-table argument line, entry 2.
+// One sentence, one unpopular food opinion, written to $MAKEFUN_OUTPUT_DIR/entry.txt.
+import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-// The line: a fresh, specific unpopular food opinion — an attack on the
-// beloved "secret family recipe" ritual, not a reheated cliché.
 const LINE =
-  "Your grandmother's secret recipe is just twice the butter and a vow never to write it down.";
+  "Nobody actually likes salad — they just like the ranch it's drowning in.";
+
+// The brief caps the entry at 180 characters; refuse to emit an invalid line.
+if (LINE.length < 1 || LINE.length > 180) {
+  throw new Error(`LINE is ${LINE.length} chars, outside the 1-180 cap`);
+}
+if (LINE.split(/\s+/).length > 25) {
+  throw new Error("LINE exceeds the ~25 word guidance");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// Create the output directory (recursive only — never remove it).
 mkdirSync(outDir, { recursive: true });
-
 const outPath = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE + "\n", "utf8");
-
-// Make the output file readable; never bare-chmod the output directory.
 try {
   chmodSync(outPath, 0o644);
 } catch {
-  // Best effort only — the entry is already written.
+  // File permissions are best-effort; the content is what matters.
 }
